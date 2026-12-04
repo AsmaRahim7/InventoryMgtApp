@@ -45,6 +45,16 @@ app.controller('ctrl-home', function ($scope) {
                     $scope.items.push({ ID: data.key, Name: data.val().Name, CatName: data.val().CatName, Quantity: data.val().Quantity, isDeleted: data.val().isDeleted })
                 }
             });
+
+            // Restore saved row colors from localStorage
+            var savedStates = JSON.parse(
+                localStorage.getItem('inventoryRowStates') || '{}'
+            );
+
+            $scope.items.forEach(function (item) {
+                item.rowState = savedStates[item.ID] || 0;
+            });
+
             $scope.filteredItems = $scope.items;
             $scope.loading = false;
 
@@ -65,9 +75,20 @@ app.controller('ctrl-home', function ($scope) {
             $scope.filteredItems = [];
         }
     }
+
+    function saveRowStates() {
+        var rowStates = {};
+
+        $scope.items.forEach(function (item) {
+            rowStates[item.ID] = item.rowState || 0;
+        });
+
+        localStorage.setItem('inventoryRowStates', JSON.stringify(rowStates));
+    }
+
     $scope.changeRowColor = function (item) {
 
-        if (!item.rowState) {
+        if (!item.rowState || item.rowState === 0) {
             item.rowState = 1; // First double-click: Red
         }
         else if (item.rowState === 1) {
@@ -77,6 +98,7 @@ app.controller('ctrl-home', function ($scope) {
             item.rowState = 0; // Third double-click: Default
         }
 
+        saveRowStates();
     };
 
     $scope.resetRowColors = function () {
@@ -85,6 +107,7 @@ app.controller('ctrl-home', function ($scope) {
             item.rowState = 0;
         });
 
+        saveRowStates();
     };
     ////////////////////////////////////////////////////////////////////
     $scope.exportData = function () {

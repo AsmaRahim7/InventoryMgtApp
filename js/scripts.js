@@ -65,6 +65,27 @@ app.controller('ctrl-home', function ($scope) {
             $scope.filteredItems = [];
         }
     }
+    $scope.changeRowColor = function (item) {
+
+        if (!item.rowState) {
+            item.rowState = 1; // First double-click: Red
+        }
+        else if (item.rowState === 1) {
+            item.rowState = 2; // Second double-click: Green
+        }
+        else {
+            item.rowState = 0; // Third double-click: Default
+        }
+
+    };
+
+    $scope.resetRowColors = function () {
+
+        $scope.items.forEach(function (item) {
+            item.rowState = 0;
+        });
+
+    };
     ////////////////////////////////////////////////////////////////////
     $scope.exportData = function () {
         fetch('https://expensedb-7c04f-default-rtdb.firebaseio.com/.json')
@@ -87,7 +108,7 @@ app.controller('ctrl-home', function ($scope) {
 
                 document.body.removeChild(element);
             })
-        
+
         //console.log(getFormattedTime())
     }
 
